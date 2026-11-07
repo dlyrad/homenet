@@ -24,11 +24,14 @@ Chaque site dispose d'un `/16` résumable (une seule route OSPF par site).
 | 50 | CAM | `10.N.50.0/24` | `.1` | Réservations |
 | 60 | GUEST | `10.N.60.0/24` | `.1` | `.50–.250`, isolé |
 | 70 | HOTSPOT | `10.N.70.0/23` | `.1` | `10.N.70.10`–`10.N.71.250`, portail captif, isolé |
-| 80 | RELAIS | `10.N.80.0/24` — **site 1 : `192.168.20.0/24`** (voir ci-dessous) | `.1` (site 1 : `.5`) | Réservations par CPE de proche, isolé |
+| 80 | RELAIS | `10.N.80.0/24` — **site 1 : `192.168.20.0/24`** (voir ci-dessous) | `.1` (site 1 : `.4`) | Réservations par CPE de proche, isolé |
 
-**Exception site 1 — RELAIS** : on conserve le réseau actuel des proches, `192.168.20.0/24`
-(passerelle `192.168.20.5`, l'ancienne adresse du routeur Xiaomi). La bascule se fait ainsi
-sans rien reconfigurer chez eux. Ce VLAN ne sort jamais du site et n'est jamais routé vers
+**Exception site 1 — RELAIS** : on conserve le réseau actuel des proches, `192.168.20.0/24`.
+Le hAP y est en **`192.168.20.4`** (passerelle et DNS annoncés par son DHCP) ; **`.5`** est
+tenu par un **routeur distant** joint par la NanoBeam, qui a son propre accès Internet et sert
+de **secours automatique** au site (voir [02-architecture.md](02-architecture.md)). Ce routeur
+distant ne doit pas faire serveur DHCP. Les équipements des proches en IP fixe avec `.5` pour
+passerelle sortent par le routeur distant, pas par la fibre : les passer en DHCP (bail statique). Ce VLAN ne sort jamais du site et n'est jamais routé vers
 les autres sites, donc pas de conflit possible. Renumérotation en `10.1.80.0/24` plus tard,
 si besoin.
 

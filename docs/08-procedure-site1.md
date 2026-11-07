@@ -241,7 +241,11 @@ Pendant les tests, le hAP ax³ sort sur Internet par son ether1, branché au swi
    connu reçoit un **bail statique** (son ancienne adresse) ; la plage dynamique se limite à
    `.240–.250`. Pour un nouvel équipement : IP fixe dans `.50–.99`, ou bail statique
    (`/ip dhcp-server lease add server=dhcp-relais mac-address=... address=...`), passerelle et
-   DNS `192.168.20.5`.
+   DNS `192.168.20.4`.
+   **Mise à jour (2026-11)** : un routeur distant (accès Internet propre) occupe `192.168.20.5`.
+   Le hAP est passé en **`192.168.20.4`** et utilise ce routeur comme **secours automatique**
+   de la fibre (voir [02-architecture.md](02-architecture.md), § 8). Le routeur distant ne doit
+   pas faire serveur DHCP.
    Ensuite, sur chaque radio (NanoBeam, LiteAP, Loco) : activer le **VLAN de management 10**
    et une IP fixe `10.1.10.3x`, une radio à la fois, en commençant par la plus éloignée.
 5. **MANTBox, étape B (plus tard)** : le hotspot et ses tickets passent sur le hAP ax³ ;

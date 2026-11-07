@@ -17,6 +17,7 @@
 #   ether1 (2,5 GbE) = WAN vers box Yas (192.168.1.2/24, passerelle 192.168.1.254, DMZ)
 #   ether2           = trunk vers HPE 1920 port 5 (VLAN 10..80 tagues)
 #   VLAN 80 RELAIS   = 192.168.20.0/24 (reprise du Xiaomi) : NanoBeam + MANTBox (etape A)
+#                      hAP = .4 ; .5 = routeur distant (Internet de secours)
 #   ether3           = Proxmox Ryzen (trunk 10, 20, 50 tagues)
 #   ether4, ether5   = acces ADMIN (VLAN 10 non tague)
 #   wifi1 (5 GHz), wifi2 (2,4 GHz) = SSID Maison (30), IoT (40, 2,4 GHz), Invites (60)
@@ -102,7 +103,13 @@ add list=Z-INTERNET interface=vl80-relais
 # Box Togocom/Yas = 192.168.1.254. Adresse fixe du hAP : 192.168.1.2, a verifier libre
 # et hors de la plage DHCP de la box, puis a placer en DMZ.
 /ip address add address=192.168.1.2/24 interface=ether1 comment="WAN box Yas"
-/ip route add dst-address=0.0.0.0/0 gateway=192.168.1.254 comment="Defaut via box Yas"
+# Fibre en principal, surveillee : la route par defaut passe par un hote de controle
+# (OpenDNS, hors des serveurs DNS ci-dessous) joint uniquement via la box. Fibre en
+# panne -> l'hote ne repond plus -> la route tombe et le secours prend le relais.
+/ip route add dst-address=208.67.222.222/32 gateway=192.168.1.254 scope=10 comment="CHECK fibre"
+/ip route add dst-address=0.0.0.0/0 gateway=208.67.222.222 target-scope=11 check-gateway=ping comment="PRINCIPAL fibre"
+# Secours : routeur distant du reseau RELAIS (192.168.20.5, derriere la NanoBeam)
+/ip route add dst-address=0.0.0.0/0 gateway=192.168.20.5 distance=5 check-gateway=ping comment="SECOURS routeur distant"
 
 # --- Adressage interne (site 1 = 10.1.0.0/16) ---------------------------------
 /ip address
@@ -113,10 +120,10 @@ add address=10.1.40.1/24 interface=vl40-iot
 add address=10.1.50.1/24 interface=vl50-cam
 add address=10.1.60.1/24 interface=vl60-guest
 add address=10.1.70.1/23 interface=vl70-hotspot
-# RELAIS : on reprend le reseau actuel des proches (ex-routeur Xiaomi, 192.168.20.5)
-# pour une bascule sans rien toucher chez eux. Exception assumee au plan 10.1.x :
-# ce VLAN ne sort jamais du site. Renumerotation en 10.1.80.0/24 possible plus tard.
-add address=192.168.20.5/24 interface=vl80-relais
+# RELAIS : on reprend le reseau actuel des proches (ex-routeur Xiaomi). Exception assumee
+# au plan 10.1.x : ce VLAN ne sort jamais du site. Le hAP est en .4 : .5 est tenu par le
+# routeur distant (Internet de secours), qui ne doit PAS faire serveur DHCP.
+add address=192.168.20.4/24 interface=vl80-relais comment="RELAIS (.5 = routeur distant)"
 
 # --- DNS ----------------------------------------------------------------------
 /ip dns set allow-remote-requests=yes servers=1.1.1.1,9.9.9.9 cache-size=4096
@@ -152,7 +159,7 @@ add address=10.1.40.0/24 gateway=10.1.40.1 dns-server=10.1.40.1 ntp-server=10.1.
 add address=10.1.50.0/24 gateway=10.1.50.1 dns-server=10.1.50.1 ntp-server=10.1.50.1
 add address=10.1.60.0/24 gateway=10.1.60.1 dns-server=10.1.60.1
 add address=10.1.70.0/23 gateway=10.1.70.1 dns-server=10.1.70.1
-add address=192.168.20.0/24 gateway=192.168.20.5 dns-server=192.168.20.5
+add address=192.168.20.0/24 gateway=192.168.20.4 dns-server=192.168.20.4
 
 # Baux statiques du VLAN 80 (releves le 2026-10-11 : equipements en DHCP, passes en 169.254.x
 # a la bascule). Adresses libres pour un nouvel equipement en IP fixe : 192.168.20.50-.99.
@@ -213,10 +220,12 @@ add chain=forward action=accept in-interface-list=Z-SERV out-interface-list=Z-CA
 add chain=forward action=accept in-interface-list=Z-USERS out-interface-list=Z-SERV comment="FWD: USERS -> SERV"
 add chain=forward action=accept in-interface-list=Z-USERS out-interface-list=Z-IOT comment="FWD: USERS -> IOT (cast, commandes locales)"
 add chain=forward action=accept in-interface-list=Z-INTERNET out-interface-list=WAN comment="FWD: zones autorisees -> Internet"
+add chain=forward action=accept in-interface-list=Z-INTERNET out-interface=vl80-relais dst-address=!192.168.20.0/24 comment="SECOURS fwd: zones autorisees -> Internet via routeur distant"
 add chain=forward action=drop comment="FWD: tout le reste (dont CAM -> Internet, HOTSPOT/RELAIS -> interne)"
 
 /ip firewall nat
 add chain=srcnat action=masquerade out-interface-list=WAN comment="NAT sortie Internet"
+add chain=srcnat action=masquerade out-interface=vl80-relais dst-address=!192.168.20.0/24 comment="SECOURS nat: sortie via routeur distant"
 
 # --- Wi-Fi (wifi-qcom) --------------------------------------------------------
 # Les interfaces restent desactivees : le fichier secrets pose les mots de passe

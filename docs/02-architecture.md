@@ -166,3 +166,11 @@ distant sont interrompues (l'alerte part du VPS).
 - **Onduleur** par site (routeur, switch PoE, serveur, NVR, radios), supervisé par NUT.
 - **Secours 4G** optionnel : modem MikroTik LTE en seconde route par défaut. Le tunnel
   se remonte automatiquement via le hub (la 4G est souvent en CGNAT).
+- **Résidence — secours en place** : un routeur distant, joint par la NanoBeam (VLAN 80,
+  `192.168.20.5`), a son propre accès Internet. Le hAP en fait sa seconde route par défaut
+  (distance 5). La route principale passe par un hôte de contrôle (`208.67.222.222`) joint
+  uniquement via la box : si la fibre tombe, il ne répond plus, la route principale tombe et
+  le trafic bascule ; il revient seul au retour de la fibre. Les zones autorisées à sortir
+  sur Internet y ont accès par ce chemin (NAT + règle « SECOURS fwd »), sans accès au réseau
+  des proches. Limites : débit partagé avec les proches ; rien n'entre depuis Internet
+  (pas de DMZ) ; caméras sans Internet sauf règle temporaire iCSee équivalente.
