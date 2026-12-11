@@ -1,12 +1,12 @@
 # 07 — Site 1 (résidence) : câblage et affectation des ports
 
-Matériel : box Yas → **hAP ax³** (routeur) → **HPE 1920-8G-PoE+ JG921A** (switch cœur).
+Matériel : box Canalbox (avant : Yas) → **hAP ax³** (routeur) → **HPE 1920-8G-PoE+ JG921A** (switch cœur).
 
 ## hAP ax³
 
 | Port | Rôle | Mode |
 |---|---|---|
-| ether1 (2,5 GbE) | WAN → box Yas (`192.168.1.2`, en DMZ) | routé, hors bridge |
+| ether1 (2,5 GbE) | WAN → box Canalbox (`192.168.1.2`, en DMZ) | routé, hors bridge |
 | ether2 | Trunk → HPE 1920 port 5 | tagged 10,20,30,40,50,60,70,80 |
 | ether3 | Proxmox Ryzen | trunk tagged 10,20,50 (VM sur plusieurs VLAN) |
 | ether4 | Poste d'administration | access VLAN 10 |

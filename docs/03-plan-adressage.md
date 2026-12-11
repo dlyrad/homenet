@@ -47,7 +47,7 @@ sites**. C'est sans conséquence, car ce réseau n'est pas routé entre les site
 réutiliser** `192.168.0.0/16` en interne. Le MikroTik prend une IP fixe (ex. `192.168.1.2`,
 hors du DHCP de la box) et est placé en **DMZ** de la box.
 
-Passerelles des box : résidence (Yas/Togocom) = `192.168.1.254` ; bureau (Canalbox) = à relever.
+Passerelles des box : résidence (Canalbox depuis 2026-12, avant Yas) = `192.168.1.254` ; bureau (Canalbox) = à relever.
 
 ## Tunnels
 

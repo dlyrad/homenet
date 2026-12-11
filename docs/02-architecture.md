@@ -9,8 +9,8 @@ flowchart TB
         KUMA["Uptime Kuma<br/>(sonde externe)"]
     end
 
-    subgraph S1["Site 1 — Résidence (Yas)"]
-        BOX1["Box Yas<br/>DMZ → MikroTik"] --> R1["MikroTik hAP ax³<br/>10.1.x.1"]
+    subgraph S1["Site 1 — Résidence (Canalbox)"]
+        BOX1["Box Canalbox<br/>DMZ → MikroTik"] --> R1["MikroTik hAP ax³<br/>10.1.x.1"]
         R1 --> SW1["Switch VLAN PoE"]
         SW1 --> PVE1["Proxmox Ryzen + Dell<br/>Frigate / Zabbix"]
         SW1 --> CAM1["Caméras (VLAN 50, sans Internet)"]

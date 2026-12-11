@@ -14,7 +14,7 @@
 #   5. /import file-name=res-rtr-01.secrets.rsc   puis supprimer ce fichier du routeur
 #
 # Ports :
-#   ether1 (2,5 GbE) = WAN vers box Yas (192.168.1.2/24, passerelle 192.168.1.254, DMZ)
+#   ether1 (2,5 GbE) = WAN vers box Canalbox (192.168.1.2/24, passerelle 192.168.1.254, DMZ)
 #   ether2           = trunk vers HPE 1920 port 5 (VLAN 10..80 tagues)
 #   VLAN 80 RELAIS   = 192.168.20.0/24 (reprise du Xiaomi) : NanoBeam + MANTBox (etape A)
 #                      hAP = .4 ; .5 = routeur distant (Internet de secours)
@@ -100,9 +100,9 @@ add list=Z-INTERNET interface=vl70-hotspot
 add list=Z-INTERNET interface=vl80-relais
 
 # --- WAN ----------------------------------------------------------------------
-# Box Togocom/Yas = 192.168.1.254. Adresse fixe du hAP : 192.168.1.2, a verifier libre
+# Box Canalbox = 192.168.1.254 (remplace la box Yas depuis 2026-12, meme adressage). Adresse fixe du hAP : 192.168.1.2, a verifier libre
 # et hors de la plage DHCP de la box, puis a placer en DMZ.
-/ip address add address=192.168.1.2/24 interface=ether1 comment="WAN box Yas"
+/ip address add address=192.168.1.2/24 interface=ether1 comment="WAN box Canalbox"
 # Fibre en principal, surveillee : la route par defaut passe par un hote de controle
 # (OpenDNS, hors des serveurs DNS ci-dessous) joint uniquement via la box. Fibre en
 # panne -> l'hote ne repond plus -> la route tombe et le secours prend le relais.
@@ -177,7 +177,7 @@ add server=dhcp-relais mac-address=F4:1E:57:16:FF:D0 address=192.168.20.136 comm
 
 # --- Partage du debit (hotspot et proches) ------------------------------------
 # max-limit = montant/descendant (vu des clients). Valeurs de depart ~ 40 % d'un
-# lien 30/200 Mb/s : a ajuster apres mesure du montant reel de la box Yas.
+# lien 30/200 Mb/s : a ajuster apres mesure du montant reel de la box Canalbox.
 /queue type
 add name=pcq-up kind=pcq pcq-classifier=src-address
 add name=pcq-down kind=pcq pcq-classifier=dst-address

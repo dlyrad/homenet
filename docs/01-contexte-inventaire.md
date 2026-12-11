@@ -4,7 +4,7 @@
 
 | Site | Opérateur | Descendant | Montant | IPv4 publique | Box en bridge |
 |---|---|---|---|---|---|
-| Résidence | Yas (Togocom) | ~200 Mb/s | 10–50 Mb/s | **Oui, sur la box** (pas de CGNAT), mais dynamique | Possible mais **pas d'identifiants PPPoE** fournis |
+| Résidence | **Canalbox** depuis 2026-12 (avant : Yas/Togocom, ligne résiliée par l'opérateur) | ~200 Mb/s | 10–50 Mb/s | **Oui, sur la box** (pas de CGNAT), mais dynamique | Possible mais **pas d'identifiants PPPoE** fournis |
 | Bureau | Canalbox | ~200 Mb/s | 10–50 Mb/s | **Oui, sur la box** (pas de CGNAT), mais dynamique | Méthode inconnue (portail captif ?) |
 
 LAN des deux box : `192.168.1.0/24`. Ce n'est pas gênant : ce réseau sert uniquement de
